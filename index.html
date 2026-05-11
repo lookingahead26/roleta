@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V4 Company - Roleta de Premios</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--red:#E31837;--rd:#b01228;--black:#0f0f0f;--gd:#1a1a1a;--gb:#2e2e2e;--wm:rgba(255,255,255,0.6);--wf:rgba(255,255,255,0.07)}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--black);font-family:'Inter','Segoe UI',sans-serif;color:#fff;user-select:none}
+.app{display:grid;grid-template-columns:1fr 320px;grid-template-rows:60px 1fr;height:100vh;width:100vw}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:var(--gd);border-bottom:1px solid var(--gb)}
+.logo{display:flex;align-items:center;gap:10px}
+.lbox{width:30px;height:30px;background:var(--red);border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff}
+.ltxt{font-size:15px;font-weight:600}.ltxt span{color:var(--red)}
+.htag{font-size:11px;color:var(--wm);letter-spacing:1px;text-transform:uppercase}
+.wheel-area{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:16px}
+.wwrap{position:relative;display:flex;align-items:center;justify-content:center}
+.pointer{position:absolute;right:-13px;top:50%;transform:translateY(-50%);width:0;height:0;border-top:18px solid transparent;border-bottom:18px solid transparent;border-right:38px solid var(--red);z-index:10}
+.wcenter{position:absolute;width:48px;height:48px;background:var(--black);border:3px solid var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:5;cursor:pointer;transition:transform .15s}
+.wcenter:hover{transform:scale(1.08)}.wcenter:active{transform:scale(0.94)}
+.spinbtn{background:var(--red);color:#fff;border:none;border-radius:9px;padding:13px 48px;font-size:15px;font-weight:600;letter-spacing:.5px;cursor:pointer;text-transform:uppercase;font-family:inherit;transition:background .15s,transform .1s}
+.spinbtn:hover{background:var(--rd)}.spinbtn:active{transform:scale(.97)}.spinbtn:disabled{background:#3a3a3a;cursor:not-allowed;transform:none}
+.hint{font-size:11px;color:rgba(255,255,255,.18);text-align:center}
+.sidebar{background:var(--gd);border-left:1px solid var(--gb);display:flex;flex-direction:column;overflow:hidden}
+.sh{padding:14px 18px 11px;border-bottom:1px solid var(--gb);display:flex;align-items:center;justify-content:space-between}
+.st{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--wm)}
+.badge{background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px}
+.plist{flex:1;overflow-y:auto;padding:9px 11px;display:flex;flex-direction:column;gap:5px}
+.plist::-webkit-scrollbar{width:3px}.plist::-webkit-scrollbar-thumb{background:var(--gb);border-radius:3px}
+.prow{display:flex;align-items:center;gap:7px;background:var(--wf);border:1px solid var(--gb);border-radius:7px;padding:7px 10px;transition:border-color .15s}
+.prow:hover{border-color:rgba(227,24,55,.4)}
+.pdot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.pinput{flex:1;background:transparent;border:none;outline:none;color:#fff;font-size:12px;font-family:inherit;padding:0}
+.pinput::placeholder{color:rgba(255,255,255,.22)}
+.delbtn{background:none;border:none;color:rgba(255,255,255,.18);cursor:pointer;font-size:17px;padding:0 2px;transition:color .15s;line-height:1;flex-shrink:0;font-family:inherit}
+.delbtn:hover{color:var(--red)}
+.sf{padding:11px 13px;border-top:1px solid var(--gb)}
+.addbtn{width:100%;background:var(--wf);border:1px dashed var(--gb);border-radius:7px;color:var(--wm);font-size:12px;padding:9px;cursor:pointer;transition:border-color .15s,color .15s,background .15s;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px}
+.addbtn:hover{border-color:var(--red);color:#fff;background:rgba(227,24,55,.09)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.87);display:flex;align-items:center;justify-content:center;z-index:100;opacity:0;pointer-events:none;transition:opacity .3s}
+.overlay.show{opacity:1;pointer-events:all}
+.modal{background:var(--gd);border:1px solid var(--gb);border-radius:18px;padding:44px 56px;text-align:center;max-width:440px;transform:scale(.88);transition:transform .3s}
+.overlay.show .modal{transform:scale(1)}
+.moji{font-size:58px;margin-bottom:13px;display:block;animation:pop .4s .1s both}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+.mlabel{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--wm);margin-bottom:9px}
+.mprize{font-size:30px;font-weight:700;color:#fff;margin-bottom:28px;line-height:1.2}
+.mclose{background:var(--red);color:#fff;border:none;border-radius:9px;padding:12px 40px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s;font-family:inherit}
+.mclose:hover{background:var(--rd)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">
+      <div class="lbox">V4</div>
+      <div class="ltxt"><span>V4</span> Company</div>
+    </div>
+    <div class="htag">Roleta de Pr&#234;mios</div>
+    <div style="width:70px"></div>
+  </header>
+  <div class="wheel-area">
+    <div class="wwrap">
+      <div class="pointer"></div>
+      <canvas id="wc" width="460" height="460"></canvas>
+      <div class="wcenter" onclick="startSpin()">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#E31837" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+      </div>
+    </div>
+    <button class="spinbtn" id="sb" onclick="startSpin()">Girar Roleta</button>
+    <div class="hint">Pressione Espa&#231;o para girar &nbsp;&#183;&nbsp; Esc para fechar</div>
+  </div>
+  <div class="sidebar">
+    <div class="sh">
+      <span class="st">Pr&#234;mios</span>
+      <span class="badge" id="cb">0</span>
+    </div>
+    <div class="plist" id="pl"></div>
+    <div class="sf">
+      <button class="addbtn" onclick="addPrize()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Adicionar pr&#234;mio
+      </button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="ov">
+  <div class="modal">
+    <span class="moji">&#127881;</span>
+    <p class="mlabel">Parab&#233;ns! Voc&#234; ganhou</p>
+    <p class="mprize" id="mp">Pr&#234;mio</p>
+    <button class="mclose" onclick="closeModal()">Girar novamente</button>
+  </div>
+</div>
+<script>
+const PAL=["#E31837","#c0392b","#2d2d2d","#444","#8e1020","#ff4d6d","#4a0012","#ff7a94","#b01228","#ff1744","#660010","#ff6b81"];
+const STORAGE_KEY="v4_roleta_prizes";
+let prizes=[];
+let spinning=false,angle=0;
+
+function loadPrizes(){
+  try{
+    const s=localStorage.getItem(STORAGE_KEY);
+    if(s){prizes=JSON.parse(s);return;}
+  }catch(e){}
+  prizes=["Vale Ifood R$50","Folga \u00e0 tarde","Kit home office","Assinatura Netflix","Vale presente R$100","Jantar em dupla","Dia de folga extra","Curso online"];
+}
+
+function savePrizes(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(prizes));}catch(e){}
+}
+
+function gc(){return prizes.map((_,i)=>PAL[i%PAL.length]);}
+
+function draw(){
+  const cv=document.getElementById("wc"),ctx=cv.getContext("2d");
+  const cx=cv.width/2,cy=cv.height/2,r=cx-8,n=prizes.length;
+  ctx.clearRect(0,0,cv.width,cv.height);
+  if(!n){
+    ctx.fillStyle="#1a1a1a";ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.22)";ctx.font="14px Inter,sans-serif";ctx.textAlign="center";
+    ctx.fillText("Adicione pr\u00eamios \u2192",cx,cy+5);return;
+  }
+  const colors=gc(),arc=(Math.PI*2)/n;
+  for(let i=0;i<n;i++){
+    const s=angle+i*arc,e=s+arc;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,s,e);ctx.closePath();
+    ctx.fillStyle=colors[i];ctx.fill();
+    ctx.strokeStyle="#0f0f0f";ctx.lineWidth=2;ctx.stroke();
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(s+arc/2);
+    const tr=r*.63;ctx.textAlign="right";
+    const lbl=prizes[i].length>18?prizes[i].slice(0,17)+"\u2026":prizes[i];
+    const fs=n>10?10:n>6?12:14;
+    ctx.font="600 "+fs+"px Inter,'Segoe UI',sans-serif";
+    ctx.fillStyle="#fff";ctx.shadowColor="rgba(0,0,0,.8)";ctx.shadowBlur=5;
+    ctx.fillText(lbl,tr,4);ctx.restore();
+  }
+  ctx.beginPath();ctx.arc(cx,cy,23,0,Math.PI*2);ctx.fillStyle="#0f0f0f";ctx.fill();
+  ctx.strokeStyle="#E31837";ctx.lineWidth=3;ctx.stroke();
+}
+
+function renderList(){
+  const list=document.getElementById("pl"),colors=gc();
+  list.innerHTML="";
+  prizes.forEach((p,i)=>{
+    const row=document.createElement("div");row.className="prow";
+    const sv=p.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+    row.innerHTML='<div class="pdot" style="background:'+colors[i]+'"></div><input class="pinput" type="text" value="'+sv+'" placeholder="Nome do pr\u00eamio..." oninput="up('+i+',this.value)"/><button class="delbtn" onclick="del('+i+')">\u00d7</button>';
+    list.appendChild(row);
+  });
+  document.getElementById("cb").textContent=prizes.length;
+  draw();
+}
+
+function addPrize(){prizes.push("");savePrizes();renderList();setTimeout(()=>{const ins=document.querySelectorAll(".pinput");if(ins.length)ins[ins.length-1].focus();},50);}
+function up(i,v){prizes[i]=v;savePrizes();draw();}
+function del(i){prizes.splice(i,1);savePrizes();renderList();}
+function ease(t){return 1-Math.pow(1-t,4);}
+
+function startSpin(){
+  if(spinning||prizes.length<2)return;
+  spinning=true;document.getElementById("sb").disabled=true;
+  const tot=(Math.PI*2)*(6+Math.random()*6),dur=4000+Math.random()*1500;
+  const sa=angle,st=performance.now();
+  function anim(now){
+    const el=now-st,p=Math.min(el/dur,1),ea=ease(p);
+    angle=sa+tot*ea;draw();
+    if(p<1){requestAnimationFrame(anim);}
+    else{spinning=false;document.getElementById("sb").disabled=false;showRes();}
+  }
+  requestAnimationFrame(anim);
+}
+
+function showRes(){
+  const n=prizes.length,arc=(Math.PI*2)/n;
+  const nm=((-angle)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+  const idx=Math.floor(nm/arc)%n;
+  document.getElementById("mp").textContent=prizes[idx]||"Surpresa!";
+  document.getElementById("ov").classList.add("show");
+}
+
+function closeModal(){document.getElementById("ov").classList.remove("show");}
+
+document.getElementById("ov").addEventListener("click",function(e){if(e.target===this)closeModal();});
+document.addEventListener("keydown",e=>{
+  if(e.code==="Space"&&!spinning&&document.activeElement.tagName!=="INPUT"){e.preventDefault();startSpin();}
+  if(e.code==="Escape")closeModal();
+});
+
+loadPrizes();
+renderList();
+</script>
+</body>
+</html>
